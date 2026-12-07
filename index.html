@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a10">
+  <meta name="description" content="A simulated server rack for the projects on mystuff.co.ke.">
+  <title>My Stuff — Rack A</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="cat-clip.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="rack-art.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#projects">Skip to projects</a>
+  <main class="layout">
+    <div class="chassis">
+      <section class="face intro" aria-labelledby="page-title">
+        <h1 id="page-title">MY STUFF<span>.</span></h1>
+        <p class="intro-copy">I got bored, so I built this to track my projects. Have fun.</p>
+      </section>
+
+      <section class="projects" id="projects" aria-label="Projects">
+        <div class="wiring" id="wiring">
+          <div class="cable-tray" aria-hidden="true"></div>
+          <canvas class="cables" id="cables" aria-hidden="true"></canvas>
+
+          <section class="face patch" aria-labelledby="network-title">
+            <div class="patch-copy">
+              <h2 id="network-title">Patch panel</h2>
+              <p><i class="led" aria-hidden="true"></i> <span id="link-count"></span></p>
+            </div>
+            <ol class="ports" id="ports" aria-label="Network ports"></ol>
+          </section>
+
+          <div class="equipment">
+            <ol class="units" id="units" aria-label="Rack bays, top to bottom"></ol>
+          </div>
+        </div>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Project directory">
+          <table class="project-table">
+            <thead><tr><th scope="col">Project</th><th scope="col">Status</th></tr></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <noscript><p>Enable JavaScript to see the projects.</p></noscript>
+      </section>
+
+      <footer class="face power">
+        <div class="power-label"><i class="led" aria-hidden="true"></i><span>Rack power</span></div>
+        <div class="power-outlets" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </footer>
+    </div>
+
+    <aside class="station" aria-label="Rack monitor">
+      <section class="monitor" aria-label="Terminal monitor">
+        <div class="screen" id="terminal-screen">
+          <div class="monitor-output" id="monitor-output" role="log" aria-label="Terminal output">
+            <p data-tone="online">My Stuff · local simulation</p>
+            <p>Type <code>help</code> for commands.</p>
+          </div>
+          <form class="terminal-line" id="monitor-form">
+            <span id="terminal-prompt" aria-hidden="true">guest@mystuff:~$</span>
+            <label class="sr-only" for="terminal-command">Terminal command</label>
+            <span class="terminal-entry">
+              <input id="terminal-command" type="text" maxlength="160" spellcheck="false" autocapitalize="off" autocomplete="off">
+              <span class="terminal-caret" aria-hidden="true"><span id="before-caret"></span><i id="terminal-cursor"></i></span>
+            </span>
+          </form>
+        </div>
+        <div class="monitor-bezel" aria-hidden="true"><span></span><i class="led"></i></div>
+      </section>
+      <div class="monitor-stand" aria-hidden="true"></div>
+
+      <section class="controller" aria-label="Rack status">
+        <div class="controller-display">
+          <div class="controller-name">
+            <span>Rack A</span>
+            <span class="controller-capacity" id="capacity">8U</span>
+          </div>
+          <dl class="telemetry">
+            <div><dt>Online</dt><dd id="online-count">—</dd></div>
+            <div><dt>Offline</dt><dd id="offline-count">—</dd></div>
+            <div><dt>Empty</dt><dd id="empty-count">—</dd></div>
+          </dl>
+        </div>
+        <div class="controller-hardware" aria-hidden="true">
+          <span></span><i class="led"></i>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <template id="unit-template">
+    <li class="unit" tabindex="-1">
+      <span class="slot"></span>
+      <div class="face unit-face">
+        <span class="handle" aria-hidden="true"></span>
+        <div class="unit-copy">
+          <h3 class="unit-name"></h3>
+          <p class="unit-description"></p>
+        </div>
+        <div class="unit-meta">
+          <span class="unit-status"><i class="led" aria-hidden="true"></i><span></span></span>
+          <span class="unit-host"></span>
+        </div>
+        <span class="unit-action"></span>
+        <span class="unit-vents" aria-hidden="true"></span>
+        <span class="unit-jack" aria-hidden="true"></span>
+      </div>
+    </li>
+  </template>
+
+  <template id="empty-template">
+    <li class="unit empty-unit" tabindex="-1">
+      <span class="slot"></span>
+      <div class="face empty-face">
+        <span class="empty-grille" aria-hidden="true"></span>
+        <span>Empty bay</span>
+        <span class="empty-grille" aria-hidden="true"></span>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
