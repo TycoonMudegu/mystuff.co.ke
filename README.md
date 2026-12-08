@@ -44,8 +44,8 @@ In the [GitHub production environment](https://github.com/TycoonMudegu/mystuff.c
 
 | Variable | Value |
 | --- | --- |
-| `FTP_SERVER_DIR` | `./domains/mystuff.co.ke/public_html/`, as seen by the FTP account. |
-| `DEPLOY_URL` | `https://mystuff.co.ke/` |
+| `FTP_SERVER_DIR` | `./domains/mystuffs.co.ke/public_html/`, as seen by the FTP account. |
+| `DEPLOY_URL` | `https://mystuffs.co.ke/` |
 | `FTP_PROTOCOL` | `ftps` by default. Use `ftps-legacy` for implicit FTPS if the host requires it. |
 | `FTP_PORT` | `21` by default. Use the port specified by the host. |
 
