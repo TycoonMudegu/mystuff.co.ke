@@ -22,7 +22,8 @@
       </section>
 
       <section class="projects" id="projects" aria-label="Projects">
-        <div class="wiring" id="wiring">
+        <p class="face catalog-message" id="catalog-message" role="status" hidden></p>
+        <div class="wiring" id="wiring" hidden>
           <div class="cable-tray" aria-hidden="true"></div>
           <canvas class="cables" id="cables" aria-hidden="true"></canvas>
 
@@ -39,7 +40,7 @@
           </div>
         </div>
 
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Project directory">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Project directory" hidden>
           <table class="project-table">
             <thead><tr><th scope="col">Project</th><th scope="col">Status</th></tr></thead>
             <tbody id="table-body"></tbody>
@@ -78,7 +79,7 @@
         <div class="controller-display">
           <div class="controller-name">
             <span>Rack A</span>
-            <span class="controller-capacity" id="capacity">8U</span>
+            <span class="controller-capacity" id="capacity">—</span>
           </div>
           <dl class="telemetry">
             <div><dt>Online</dt><dd id="online-count">—</dd></div>

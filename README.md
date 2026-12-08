@@ -6,27 +6,29 @@ A personal directory for the apps and experiments on my subdomains. On desktop, 
 
 ## Run locally
 
-Open [index.html](index.html) in a browser. The site uses plain HTML, CSS, and JavaScript, so there's nothing to install or build. To serve it over HTTP, run this from the repository root and open [localhost:8000](http://localhost:8000).
+The site uses plain HTML, CSS, and JavaScript, so there's nothing to install or build. Serve the folder from the repository root and open [localhost:8000](http://localhost:8000). The browser needs the local server to load the JSON file.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-## Add a project
+## Manage projects
 
-Edit the `rack` array in [app.js](app.js). Entries are displayed from top to bottom, and `null` leaves a bay empty. Set `state` to `"online"` or `"offline"` for the display, and use `patched: false` for an online bay without a patch cable.
+Edit [rack.json](rack.json) in the checkout or through GitHub. To add a project, replace a `null` with its entry. To remove one, replace the entry with `null` to keep the other bay numbers in place. Set `state` to `"online"` or `"offline"`, and use `"patched": false` for an online bay without a patch cable.
 
-```js
+```json
 {
-  name: "Planner",
-  subdomain: "planner",
-  description: "A small app for planning my week.",
-  state: "online",
-  launchUrl: "https://planner.mystuff.co.ke",
+  "name": "Planner",
+  "subdomain": "planner",
+  "description": "A small app for planning my week.",
+  "state": "online",
+  "launchUrl": "https://planner.mystuff.co.ke"
 }
 ```
 
-Use `launchUrl` for the real app URL. A configured project gets an **Open** button on desktop and a link in the mobile table. Without a URL, **Run** shows a simulated launch in the desktop terminal.
+Use an HTTPS `launchUrl` for the real app. A configured project gets an **Open** button on desktop and a link in the mobile table. Without a URL, **Run** shows a simulated launch in the desktop terminal.
+
+Publish `rack.json` alongside `index.html` on the same HTTPS site. The page only reads the file. Changes go through the repository and hosting accounts with write access. Keep credentials and private data out of the JSON because visitors can read the published file.
 
 ## Try the terminal
 

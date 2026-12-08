@@ -109,6 +109,6 @@
 
   drawCables();
   new ResizeObserver(drawCables).observe(wiring);
-  wiring.addEventListener("rack:trace", drawCables);
+  wiring.addEventListener("rack:change", drawCables);
   document.fonts.ready.then(drawCables);
 }

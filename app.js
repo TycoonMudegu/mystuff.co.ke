@@ -1,23 +1,3 @@
-// Top to bottom. A null entry is an empty rack bay.
-// Set launchUrl to an HTTPS URL when a project is ready to link.
-const rack = [
-  { name: "Relay", subdomain: "relay", description: "Shared inbox for incoming requests.", state: "online" },
-  { name: "Fieldnotes", subdomain: "notes", description: "Notebook for ideas and work in progress.", state: "online" },
-  { name: "Signal", subdomain: "signal", description: "Service health dashboard.", state: "offline", patched: true },
-  null,
-  { name: "Workbench", subdomain: "tools", description: "Small utilities for everyday development.", state: "online", patched: false },
-  { name: "Pocket Ledger", subdomain: "ledger", description: "A quick look at income and expenses.", state: "online" },
-  { name: "Shelf", subdomain: "shelf", description: "An experiment in bookmarking.", state: "offline" },
-  null,
-].map((project, index, bays) => ({
-  ...project,
-  slot: "U" + String(bays.length - index).padStart(2, "0"),
-  port: String(index + 1).padStart(2, "0"),
-  host: project && (project.launchUrl ? new URL(project.launchUrl).hostname : project.subdomain + ".mystuff.co.ke"),
-  state: project?.state ?? "empty",
-  patched: project?.patched ?? (project?.state === "online"),
-}));
-
 const units = document.querySelector("#units");
 const ports = document.querySelector("#ports");
 const table = document.querySelector("#table-body");
@@ -29,8 +9,43 @@ const beforeCaret = document.querySelector("#before-caret");
 const cursor = document.querySelector("#terminal-cursor");
 const prompt = document.querySelector("#terminal-prompt");
 const wiring = document.querySelector("#wiring");
+const catalogMessage = document.querySelector("#catalog-message");
+let rack = [];
 let session = null;
 let stopClip = null;
+
+function parseRack(entries) {
+  if (!Array.isArray(entries)) throw new Error("rack.json must contain an array of bays.");
+
+  return entries.map((entry, index) => {
+    const slot = "U" + String(entries.length - index).padStart(2, "0");
+    const port = String(index + 1).padStart(2, "0");
+    if (entry === null) return { slot, port, state: "empty", patched: false };
+
+    const { name, subdomain, description, state, patched, launchUrl } = entry;
+    if (
+      typeof name !== "string" || !name.trim() ||
+      typeof subdomain !== "string" || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(subdomain) ||
+      typeof description !== "string" || !["online", "offline"].includes(state) ||
+      (patched !== undefined && typeof patched !== "boolean") ||
+      (launchUrl !== undefined && typeof launchUrl !== "string")
+    ) {
+      throw new Error("Invalid project in rack bay " + slot + ".");
+    }
+
+    const url = launchUrl === undefined ? null : new URL(launchUrl);
+    if (url && (url.protocol !== "https:" || url.username || url.password)) {
+      throw new Error("Rack bay " + slot + " needs an HTTPS URL without credentials.");
+    }
+
+    return {
+      slot, port, name, subdomain, description, state,
+      host: url?.hostname ?? subdomain + ".mystuff.co.ke",
+      launchUrl: url?.href,
+      patched: patched ?? (state === "online"),
+    };
+  });
+}
 
 function summarize(state) {
   return rack.filter((bay) => bay.state === state).length;
@@ -44,7 +59,7 @@ function traceBay(bay) {
   for (const port of ports.querySelectorAll("button")) {
     port.setAttribute("aria-pressed", String(port.dataset.slot === bay?.slot));
   }
-  wiring.dispatchEvent(new Event("rack:trace"));
+  wiring.dispatchEvent(new Event("rack:change"));
 }
 
 function revealBay(bay) {
@@ -324,16 +339,40 @@ function addTableRow(bay) {
   status.textContent = bay.state;
 }
 
-for (const bay of rack) {
-  addBay(bay);
-  addPort(bay);
-  if (bay.name) addTableRow(bay);
+async function loadRack() {
+  catalogMessage.hidden = false;
+  if (window.location.protocol === "file:") {
+    catalogMessage.textContent = "Open this page through the local server to load the project list. See README.md.";
+    return;
+  }
+
+  catalogMessage.textContent = "Loading projects…";
+  try {
+    const response = await fetch("rack.json", { mode: "same-origin", redirect: "error", cache: "no-cache" });
+    if (!response.ok) throw new Error("Could not read rack.json (HTTP " + response.status + ").");
+    rack = parseRack(await response.json());
+  } catch (error) {
+    console.error(error);
+    catalogMessage.textContent = "The project list couldn't load. Refresh to try again.";
+    return;
+  }
+
+  for (const bay of rack) {
+    addBay(bay);
+    addPort(bay);
+    if (bay.name) addTableRow(bay);
+  }
+
+  document.querySelector("#capacity").textContent = rack.length + "U";
+  for (const state of ["online", "offline", "empty"]) {
+    document.querySelector("#" + state + "-count").textContent = String(summarize(state)).padStart(2, "0");
+  }
+  const links = rack.filter((bay) => bay.patched && bay.state === "online").length;
+  document.querySelector("#link-count").textContent = links + (links === 1 ? " link up" : " links up");
+  wiring.hidden = false;
+  table.closest(".table-scroll").hidden = false;
+  catalogMessage.hidden = true;
+  wiring.dispatchEvent(new Event("rack:change"));
 }
 
-document.querySelector("#capacity").textContent = rack.length + "U";
-for (const state of ["online", "offline", "empty"]) {
-  document.querySelector("#" + state + "-count").textContent = String(summarize(state)).padStart(2, "0");
-}
-
-const links = rack.filter((bay) => bay.patched && bay.state === "online").length;
-document.querySelector("#link-count").textContent = links + (links === 1 ? " link up" : " links up");
+loadRack();
