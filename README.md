@@ -35,3 +35,20 @@ Publish `rack.json` alongside `index.html` on the same HTTPS site. The page only
 Click the monitor, type a command, and press Enter. Start with `help` or `ls`. Try `ssh tools` followed by `details`, or run `details relay` from the local prompt. There's a surprise waiting at `telnet`.
 
 The rack status and terminal sessions are simulated in the browser. The directory links open the configured apps.
+
+## Deploy
+
+[Check and deploy](.github/workflows/deploy.yml) validates the catalog and JavaScript on pull requests and pushes to `main`. It packages the site's public files, including `rack.json`, and keeps the release archive as a GitHub Actions artifact. After activation, successful builds on `main` upload over FTPS and check the deployed homepage and catalog.
+
+In the [GitHub production environment](https://github.com/TycoonMudegu/mystuff.co.ke/settings/environments), restrict deployments to `main`. Add `FTP_SERVER`, `FTP_USERNAME`, and `FTP_PASSWORD` as environment secrets for a hosting account scoped to this site. Add these environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `FTP_SERVER_DIR` | `./domains/mudegu.co.ke/public_html/`, as seen by the FTP account. |
+| `DEPLOY_URL` | `https://mudegu.co.ke/` |
+| `FTP_PROTOCOL` | `ftps` by default. Use `ftps-legacy` for implicit FTPS if the host requires it. |
+| `FTP_PORT` | `21` by default. Use the port specified by the host. |
+
+Once the document root, DNS, and HTTPS are ready, set the [repository Actions variable](https://github.com/TycoonMudegu/mystuff.co.ke/settings/variables/actions) `DEPLOY_ENABLED` to `true`. Run **Check and deploy** from the Actions tab with `main` selected for the first upload. Until activated, the workflow only checks and packages the site.
+
+The site uploads only files from the release archive. The FTPS action tracks its own uploads; files it does not manage are preserved. Apache uses the included `.htaccess` to protect the upload state file and revalidate the catalog and page assets.

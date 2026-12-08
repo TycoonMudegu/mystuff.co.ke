@@ -1,0 +1,103 @@
+name: Check and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mystuff-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Check the scripts and catalog
+        run: |
+          for script in app.js cat-clip.js rack-art.js rack-config.js scripts/deployment.mjs; do
+            node --check "$script"
+          done
+          node scripts/deployment.mjs validate
+      - name: Package public files
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          mkdir dist
+          git archive HEAD -- .htaccess index.html styles.css favicon.svg rack.json \
+            app.js cat-clip.js rack-art.js rack-config.js \
+            fonts/SpaceMono-Regular.ttf fonts/SpaceMono-Bold.ttf fonts/OFL.txt \
+            fonts/CascadiaCode.woff2 fonts/CascadiaCode-OFL.txt | tar -x -C dist
+          printf '{"commit":"%s"}\n' "$RELEASE_SHA" > dist/release.json
+          tar -czf release.tar.gz -C dist .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-${{ github.sha }}
+          path: release.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    needs: build
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' &&
+      vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_URL }}
+    env:
+      FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+      FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+      FTP_PORT: ${{ vars.FTP_PORT || '21' }}
+      DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+      RELEASE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Check production settings
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: node scripts/deployment.mjs config
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-${{ github.sha }}
+          path: artifact
+      - name: Extract the checked release
+        run: |
+          mkdir dist
+          tar -xzf artifact/release.tar.gz -C dist
+      - name: Upload the site over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ env.FTP_PROTOCOL }}
+          port: ${{ env.FTP_PORT }}
+          local-dir: ./dist/
+          server-dir: ${{ env.FTP_SERVER_DIR }}
+          state-name: .mystuff-ftp-state.json
+          dangerous-clean-slate: false
+          security: strict
+      - name: Verify the live release and catalog
+        run: node scripts/deployment.mjs smoke
