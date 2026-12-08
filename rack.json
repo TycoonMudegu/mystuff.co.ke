@@ -1,42 +1,15 @@
 [
   {
-    "name": "Relay",
-    "subdomain": "relay",
-    "description": "Shared inbox for incoming requests.",
+    "name": "Donours Academy",
+    "subdomain": "donoursacademy",
+    "description": "A learning platform for Donours Academy.",
     "state": "online"
   },
   {
-    "name": "Fieldnotes",
-    "subdomain": "notes",
-    "description": "Notebook for ideas and work in progress.",
+    "name": "Jobflow",
+    "subdomain": "jobflow",
+    "description": "A way for job seekers to find work and for employers to find talent.",
     "state": "online"
-  },
-  {
-    "name": "Signal",
-    "subdomain": "signal",
-    "description": "Service health dashboard.",
-    "state": "offline",
-    "patched": true
-  },
-  null,
-  {
-    "name": "Workbench",
-    "subdomain": "tools",
-    "description": "Small utilities for everyday development.",
-    "state": "online",
-    "patched": false
-  },
-  {
-    "name": "Pocket Ledger",
-    "subdomain": "ledger",
-    "description": "A quick look at income and expenses.",
-    "state": "online"
-  },
-  {
-    "name": "Shelf",
-    "subdomain": "shelf",
-    "description": "An experiment in bookmarking.",
-    "state": "offline"
   },
   null
 ]
